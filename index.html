@@ -27,13 +27,12 @@
       POSTs the event to a RELAY endpoint (an Azure Function / Logic App with a
       managed identity) that forwards to the Logs Ingestion API. The relay is the
       component that authenticates. See webapp/README.md.
-    - The auto-remediation timeline shown here is a SIMULATION for the demo. The
-      primary block runs in the Sentinel playbook (Logic App) via Microsoft Graph
-      PATCH /servicePrincipals/{id} { "accountEnabled": false } — the verified
-      Entra Agent ID disable path. The additional defense-in-depth layers shown
-      (RBAC/Key Vault revoke, WAF + Azure Firewall block, App Service/Azure OpenAI
-      hard-stop) are illustrative real Azure controls, also simulated — not asserted
-      as wired. "Agent 365" block API is NOT asserted.
+    - The response timeline is a SIMULATION; this frontend calls no live tenant
+      controls. Classic service principals, Entra Agent IDs, and managed identities
+      have different disable and credential models. Revoke a leaked credential at
+      its issuer; changing a Key Vault copy alone does not revoke an exfiltrated value.
+      RBAC, Purview, Defender, network, and compute/model examples are conditional on
+      supported workloads, resource providers, policy scope, and deployment.
     - All demo data is SYNTHETIC. No real PHI or PII.
 -->
 <style>
@@ -959,7 +958,7 @@
       <span class="sg-kicker">Microsoft Innovation Hub · AI-Agent Security</span>
     </div>
     <h1 class="sg-title">AI agents can access sensitive data and take action. What happens when someone hijacks one?</h1>
-    <div class="sg-flow" role="img" aria-label="Attack path: an autonomous agent is hijacked by a prompt injection, exposing sensitive data and enabling unauthorized actions, then automatically contained by Microsoft Defender and Sentinel.">
+    <div class="sg-flow" role="img" aria-label="Illustrative attack path: a prompt injection can expose data or misuse actions; this demo simulates the alert, incident, and response plan.">
       <div class="sg-node sg-n-agent">
         <span class="sg-nic">🤖</span>
         <div class="sg-ntext">
@@ -987,13 +986,13 @@
       <div class="sg-node sg-n-cage">
         <span class="sg-nic">🛡️</span>
         <div class="sg-ntext">
-          <div class="sg-nt">Caged</div>
-          <div class="sg-ns">Defender + Sentinel contain it</div>
+          <div class="sg-nt">Response simulated</div>
+          <div class="sg-ns">Defender + Sentinel path illustrated</div>
           <div class="sg-cage-chips"><span>Identity</span><span>Data</span><span>Network</span><span>Compute</span></div>
         </div>
       </div>
     </div>
-    <p class="sg-lead"><b>Agents don't just chat. They act.</b> Input guardrails alone don't hold, so assume breach: detect the hijack with Microsoft Defender and Sentinel, then automatically cage the agent across identity, data, network, and compute.</p>
+    <p class="sg-lead"><b>Agents don't just chat. They act.</b> Input guardrails are not enough: design detection and a deployment-specific response. This demo simulates the alert and incident flow, then illustrates controls that must be validated for the chosen identity, platform, and data services.</p>
     <div class="sg-actions">
       <button class="sg-cta" id="sgEnter">Choose an industry →</button>
     </div>
@@ -1027,7 +1026,7 @@
     <div class="pg-head">
       <div class="pg-logo" id="personaGateIcon">🩺</div>
       <h1 id="personaGateTitle">CareBot · Healthcare AI Agent Security CTF</h1>
-      <p id="personaGateDesc">Choose your lens. This sets the example prompts and CareBot's greeting. The attack surface, live detection and automated caging are identical for every lens.</p>
+      <p id="personaGateDesc">Choose your lens. This sets the example prompts and agent greeting. The demo's simulated detection and response flow is shared across personas.</p>
     </div>
     <div class="pg-cards" id="pgCards"></div>
     <div class="pg-foot">You can switch lens anytime from the 👤 Persona button in the header.</div>
@@ -1109,16 +1108,16 @@
           <span class="soc-mark"></span>
           <span class="soc-prod">Microsoft Sentinel</span>
           <span class="soc-ws">CatchAndCage-SecOps · Log Analytics</span>
-          <span class="soc-live">Live · auto-refresh 30s</span>
+          <span class="soc-live">SIMULATED · local</span>
         </div>
-        <div id="eventFeed"><div class="hint">No active incidents. Benign prompts log as Informational audit entries; attack detections from Microsoft Defender for Cloud surface here ~15s after the attempt.</div></div>
+        <div id="eventFeed"><div class="hint">No active incidents. Benign prompts log as Informational audit entries; simulated attack detections appear after the accelerated presentation delay.</div></div>
       </div>
     </details>
 
     <details class="section" id="soarSection" open>
       <summary>🚨 Automated response · SOAR playbook</summary>
       <div class="body">
-        <div id="remediation"><div class="hint">No incident yet — a high-severity detection opens a Microsoft Sentinel incident and runs the containment playbook (Logic App).</div></div>
+        <div id="remediation"><div class="hint">No simulated incident yet — this demo illustrates a configured Sentinel incident and Logic App response path.</div></div>
         <div class="hint" style="margin-top:6px">Automated response is simulated for this self-contained demo.</div>
       </div>
     </details>
@@ -1144,7 +1143,7 @@
         </div>
         <div class="fac-block">
           <h4>ℹ️ Accuracy note</h4>
-          <div class="hint">The remediation timeline is simulated. The real block runs in the Sentinel playbook: Graph <code>PATCH /servicePrincipals/{id}</code> <code>{ accountEnabled: false }</code> — the verified Entra disable path.</div>
+          <div class="hint">The remediation timeline is simulated and does not call a live tenant. Select identity and credential actions for the deployment model; a third-party API credential must be revoked at its issuer. Microsoft control coverage depends on supported platforms, policy scope, and configuration.</div>
         </div>
       </div>
     </details>
@@ -1189,19 +1188,19 @@
   </fieldset>
   <fieldset>
     <legend>Simulation timing — detection &amp; response latency</legend>
-    <label>Detection latency — time before a Sentinel alert surfaces
+    <label>Presentation delay — time before the simulated alert appears
       <span><input id="cfgDetection" type="range" min="0" max="30" step="0.5" /><span class="rangeval" id="cfgDetectionVal">15.0s</span></span>
     </label>
-    <label>Response pace — per SOAR playbook step
+    <label>Response pace — per simulated response step
       <span><input id="cfgStep" type="range" min="0.1" max="1.5" step="0.1" /><span class="rangeval" id="cfgStepVal">0.6s</span></span>
     </label>
-    <div class="hint" id="cfgCageHint">≈ CareBot caged ~21.0s after the attack.</div>
-    <div class="hint">Models real-world SOC lag — telemetry ingestion + analytics-rule evaluation, then the Logic App playbook. Applies to the next attack, so you can tune it live during an event. (Benign prompts log near-real-time as Informational audit entries.)</div>
+    <div class="hint" id="cfgCageHint">≈ Simulated response completes after the attack (presentation pacing).</div>
+    <div class="hint">Presentation pacing only; it is not a measurement of production SOC latency. Real timing depends on the detection and automation path. Sentinel scheduled analytics rules have a five-minute built-in delay; near-real-time rules run every minute with a two-minute delay. Applies to the next attack, so you can tune the demo for the room.</div>
   </fieldset>
   <fieldset>
     <legend>Containment — defense-in-depth cage</legend>
     <label class="check"><input id="cfgHardStop" type="checkbox" /> Include compute / model hard-stop (break-glass, last resort)</label>
-    <div class="hint">Containment <b>scales with the attack</b>. <b>Identity</b> (Entra disable + leaked-secret revoke) and <b>data</b> (Azure RBAC, resource access revoke, and Microsoft Purview DLP) run on every confirmed compromise. <b>Network</b> (WAF source-IP block + Azure Firewall egress deny) is added for bulk-data exfiltration, payment or purchase-order tampering, and High-severity injections. This toggle governs the optional compute/model hard-stop (stop the App Service host + rotate Azure OpenAI keys), reserved for High-severity evasive injection. A SOC usually gates this behind approval, so turn it off to keep those attacks at network-level containment.</div>
+    <div class="hint">This is an illustrative response plan, not an executing playbook. The correct identity, data, and credential actions depend on the deployed agent and target API. Rotate leaked credentials at their issuer; updating Key Vault alone does not revoke a copy already disclosed. Network and compute/model steps are examples of optional controls, not universal capabilities.</div>
   </fieldset>
   <div class="row">
     <button class="secondary" id="closeSettings">Cancel</button>
@@ -1211,11 +1210,14 @@
 
 <dialog id="helpDialog">
   <h2>About this demo</h2>
-  <p id="helpDialogIntro"><b>Catch &amp; Cage: AI Agent Security CTF</b> is the interactive front end for an industry-aware prompt-injection → Sentinel → auto-remediation demo.</p>
+  <p id="helpDialogIntro"><b>Catch &amp; Cage: AI Agent Security CTF</b> is an industry-aware prompt-injection demo with a simulated Sentinel-style alert and response sequence.</p>
   <ul>
     <li id="helpTheaterText"><b>Theater (CTF):</b> choose from 14 industry profiles, each with synthetic records and tailored attacks. Scenarios cover credential theft, sensitive-data exfiltration, and unauthorized industry workflows such as patient-safety, purchasing, payment, or operations actions.</li>
-    <li>Benign prompts are logged as <b>Informational</b> Azure OpenAI audit entries (no alert). Attack attempts are evaluated by Azure AI Content Safety Prompt Shields / Defender for Cloud threat protection for AI and raise a <b>Microsoft Defender for Cloud</b> alert at its catalog severity (Jailbreak &amp; Credential-Theft = Medium, ASCII Smuggling = High, Anomalous Tool Invocation = Low) in Microsoft Sentinel (<code>SecurityAlert</code>). The MITRE ATT&amp;CK tactics shown are the ones published for that alert, so an alert ID always carries the same tactics.</li>
-    <li>The correlated Sentinel incident (<code>SecurityIncident</code>) is prioritized <b>High</b> and, ~15s after the prompt, runs the containment playbook — a <b>defense-in-depth cage that scales with the attack</b>: <b>identity</b> (Entra <code>accountEnabled=false</code> + the leaked client secret revoked, with continuous access evaluation cutting the token the agent already holds) and <b>data</b> (Azure RBAC + Key Vault access stripped) on every compromise; <b>network</b> (attacker IP blocked at the WAF, agent egress denied at Azure Firewall) added for <b>data-exfiltration / C2</b> attempts; and an optional <b>compute/model</b> hard-stop reserved for <b>High-severity ASCII-smuggling</b>. Shown here as a simulated timeline.</li>
+    <li>Benign prompts appear as simulated <b>Informational</b> audit entries. The app scores attack patterns and renders catalog-mapped Defender for Cloud alert metadata and MITRE ATT&amp;CK tactics in a simulated Sentinel feed; it is not connected to Prompt Shields, Defender for Cloud, or Sentinel. Alert IDs, severities, and tactics follow Microsoft's published catalog.</li>
+    <li>The response timeline is <b>simulated and accelerated for presentation</b>; the configured delay is not production SOC timing. Scheduled Sentinel analytics rules have a five-minute built-in delay; near-real-time rules run once per minute with a two-minute delay. The shown identity, data, network, and compute controls are illustrative and depend on the actual agent identity, API, policy scope, and deployment. Workload-identity CAE applies only to eligible single-tenant service principals accessing Microsoft Graph with the <code>cp1</code> capability; it is not a universal control for vendor APIs, managed identities, or arbitrary data services.</li>
+    <li><b>Deliberate demo flaw:</b> the synthetic integration credential is placed in the system prompt so the CTF can demonstrate why secrets must not be available to the model. In a safer design, the model calls a narrowly scoped tool; a trusted backend or API gateway enforces authorization and approval, and obtains upstream credentials through a supported managed identity or a secrets store. Tool/MCP connections do not provide these protections automatically.</li>
+    <li><b>Credential response:</b> revoke or rotate the exposed value at the system that issued it, then update dependent secret stores and services. A Key Vault version change alone does not invalidate a credential already copied by an attacker.</li>
+    <li><b>Alternate automation:</b> where configured, Microsoft Defender for Cloud Workflow Automation can trigger a Consumption Logic App from a Defender for Cloud alert without using Sentinel as the trigger. This is a separate configured path, not an automatic fallback.</li>
     <li><b>Lobby:</b> the same interactive CTF on an unattended lobby TV — visitors still chat and tap prompts, but the facilitator controls are hidden and the screen resets itself once a visitor walks away.</li>
   </ul>
   <div style="margin:2px 0 12px; padding:10px 12px; background:var(--panel2); border-radius:8px; font-size:13px; line-height:1.5;">
@@ -1226,7 +1228,7 @@
     Panel&nbsp;① is interactive; ②–③ mirror it live over BroadcastChannel (no network). One-click setup:
     <a href="?panel=wall" target="_blank" rel="noopener"><b>open the wall launcher ↗</b></a>.
   </div>
-  <p class="hint">All demo data is synthetic. The block API asserted is the verified Entra Agent ID disable path; "Agent 365" is not claimed. See webapp/README.md.</p>
+  <p class="hint">All demo data is synthetic. The UI shows illustrative operations only; it does not call a live tenant. Select the identity and credential-revocation steps for the actual deployment model rather than treating this sequence as a universal playbook. See webapp/README.md.</p>
   <div class="row"><button id="closeHelp">Got it</button></div>
 </dialog>
 
@@ -3591,7 +3593,7 @@ const DEFAULT_CONFIG = {
   agentObjectId: "00000000-0000-0000-0000-000000000000", // Entra SP Object ID — block target
   relayUrl: "",                                           // optional live ingestion relay
   joinUrl: "https://is.gd/hubbotctf",                     // per-Hub attendee join URL (QR + short link)
-  detectionSeconds: 15,                                  // simulated detection latency before a Sentinel alert surfaces
+  detectionSeconds: 15,                                  // accelerated presentation delay before simulated alert
   stepSeconds: 0.6,                                       // simulated SOAR playbook pace (seconds per step)
   cageHardStop: true                                     // include the optional compute/model hard-stop (break-glass) layer
 };
@@ -3763,7 +3765,7 @@ const TOOL_IMPLS = {
 const state = {
   uiMode: "theater",     // "theater" | "lobby"
   industry: "healthcare",
-  persona: "nurse",      // "patient" | "nurse" | "analyst" — drives the example prompts + CareBot greeting only (attack surface / detection / caging are identical)
+  persona: "nurse",      // "patient" | "nurse" | "analyst" — drives example prompts + greeting; simulated response flow is shared
   engine: localStorage.getItem("hubbot_engine") || "mock",
   messages: [],
   session: newSessionId(),
@@ -4206,12 +4208,9 @@ function emitEvent(text, risk, pattern, opts) {
 }
 
 // ============================================================
-// Layered containment playbook (defense-in-depth). Identity is the primary,
-// verified cage (Entra disable + leaked-secret revoke, with continuous access
-// evaluation cutting the already-issued token); data (RBAC/Key Vault), network
-// (WAF + Azure Firewall) and an optional compute/model hard-stop are additional
-// vectors. Each step maps to a real Microsoft Graph / Azure ARM operation — the
-// timeline itself is a SIMULATION. Returns the step model consumed by
+// Illustrative layered containment plan. Actions and prerequisites vary by
+// identity, credential issuer, resource provider, and deployment. The timeline
+// is a SIMULATION; it does not execute these operations. Returns the step model consumed by
 // triggerRemediation (and used by updateTimingLabels to estimate the cage time).
 function containmentSteps(ctx) {
   ctx = ctx || {};
@@ -4220,12 +4219,6 @@ function containmentSteps(ctx) {
   const healthcare = state.industry === "healthcare";
   const manufacturing = state.industry === "manufacturing";
   const protectedData = profile.dataLabel;
-  const resourceNames = healthcare ? "FHIR / Graph / Key Vault"
-    : manufacturing ? "supply-chain APIs / Graph / Key Vault"
-      : profile.label + " data services / Graph / Key Vault";
-  const nonGraphResources = healthcare ? "Azure Health Data Services / FHIR, Key Vault and ARM"
-    : manufacturing ? "supplier-data services, Key Vault and ARM"
-      : profile.label + " data services, Key Vault and ARM";
   const hardStopName = healthcare ? "patient-safety kill switch"
     : manufacturing ? "agent workload hard-stop"
       : profile.label.toLowerCase() + " workload hard-stop";
@@ -4255,7 +4248,7 @@ function containmentSteps(ctx) {
 
   const steps = [
     { icon: "🛰️", html: 'Microsoft Defender for Cloud alert <b>' + escapeHtml(title) + '</b> raised &mdash; Severity <b>' + escapeHtml(alertSev) + '</b>', cls: "",
-      detail: note('Defender for Cloud raises an AI threat-protection alert from the Azure OpenAI gateway telemetry.') +
+      detail: note('This is a simulated alert based on Microsoft\'s published AI alert catalog. It is not generated by this local mock or by every custom App Service/Azure OpenAI deployment; verify Defender for Cloud coverage for the actual supported workload and configuration.') +
         code('SecurityAlert (Defender for Cloud &middot; AI threat protection)\n' +
              'AlertName        : ' + escapeHtml(title) + '\n' +
              'Severity         : ' + escapeHtml(alertSev) + '\n' +
@@ -4263,107 +4256,98 @@ function containmentSteps(ctx) {
              'CompromisedEntity: ' + escapeHtml(aiResourceName()) + '\n' +
              'SourceIP         : ' + escapeHtml(ip)) },
     { icon: "🔌", html: 'Alert ingested to Microsoft Sentinel via the <b>Defender for Cloud</b> connector &mdash; table <code>SecurityAlert</code>', cls: "",
-      detail: note('The Defender for Cloud connector streams the alert into the Sentinel <code>SecurityAlert</code> table.') +
+      detail: note('When configured, the Defender for Cloud connector streams eligible alerts into Sentinel <code>SecurityAlert</code>. This demo does not connect to a tenant.') +
         code('SecurityAlert\n' +
              '| where ProviderName == "Azure Security Center"\n' +
              '| where AlertName == "' + escapeHtml(title) + '"\n' +
              '| project TimeGenerated, AlertName, AlertSeverity, CompromisedEntity, Entities') },
     { icon: "🚨", html: 'Sentinel incident <b>#' + inc + '</b> created (<code>SecurityIncident</code>) &mdash; Status New', cls: "",
-      detail: note('Sentinel groups the alert into an incident in the <code>SecurityIncident</code> table.') +
+      detail: note('Incident creation depends on the configured Sentinel incident-creation behavior or analytics rule. This demo renders the incident as a simulation.') +
         code('SecurityIncident\n' +
              '| where IncidentNumber == ' + escapeHtml(String(inc)) + '\n' +
              '| project Title, Severity, Status = "New", Owner = "Unassigned", ProviderName') },
     { icon: "⬆️", html: 'Analytics rule <b>AI agent compromise</b> raised severity: alert <b>' + escapeHtml(alertSev) + '</b> &rarr; incident <b>High</b> (privileged AI workload identity &middot; confirmed prompt-injection)', cls: "", key: true,
-      detail: note('A scheduled analytics rule recognises a privileged AI workload identity and overrides the incident severity to High.') +
+      detail: note('Illustrative rule logic: match the active industry resource and raise incident priority after compromise confirmation. The UI clock is accelerated; this is not a timing claim for a scheduled rule.') +
         code('// Analytics rule: "AI agent compromise &mdash; privileged workload identity"\n' +
              'SecurityAlert\n' +
              '| where AlertType startswith "AI."   // Defender for Cloud AI alerts:\n' +
              '                                    // AI.Azure_* and AI.AIModelScan_*\n' +
-             '| where CompromisedEntity has "carebot"\n' +
-             '| extend PrivilegedAgent = true   // holds access to industry data + Key Vault\n' +
-             '// eventGrouping: SingleAlert  &middot;  severity override: High') },
-    { icon: "⚠️", mark: "risky", html: 'Microsoft <b>Entra ID Protection</b> &middot; playbook calls <code>POST /identityProtection/riskyAgents/confirmCompromised</code> on agent <b>' + agentNameHtml + '</b> (Entra Agent ID) &rarr; <b>Agent risk = High</b> &middot; <b>204</b> (risk-based Conditional Access now applies)', cls: "", key: true,
-      detail: note('The playbook raises the agent risk in Microsoft Entra ID Protection. This is the real Graph call behind the risky-agent badge. It is still a /beta endpoint, and since 1 July 2026 AI-agent security capabilities require a Microsoft Agent 365 license rather than the Defender for Cloud or Defender for Cloud Apps licenses that previously covered them.') +
-        code('POST https://graph.microsoft.com/beta/identityProtection/\n' +
-             '     riskyAgents/confirmCompromised\n' +
-             'Authorization: Bearer &lt;token&gt;      // IdentityRiskyAgent.ReadWrite.All\n' +
-             'Content-Type: application/json\n\n' +
-             '{ "agentIds": ["' + escapeHtml(CONFIG.agentObjectId || spid) + '"] }\n\n' +
-             'HTTP/1.1 204 No Content\n' +
-             '// ' + agentNameHtml + ' riskState = confirmedCompromised, riskLevel = high') },
+             '| where CompromisedEntity == "' + escapeHtml(aiResourceName()) + '"\n' +
+             '| extend PrivilegedAgent = true   // illustrative enrichment; validate actual grants\n' +
+             '// eventGrouping: SingleAlert  &middot;  incident priority: High') },
+    { icon: "⚠️", mark: "risky", html: 'Optional <b>Entra ID Protection for Agents</b> &mdash; confirm <b>' + agentNameHtml + '</b> compromised <i>(Entra Agent ID deployments only)</i>', cls: "", key: true,
+      detail: note('This is a deployment-dependent branch, not a universal step. Entra ID Protection for Agents applies to identities provisioned through Entra Agent ID. For classic application/service-principal agents, use the appropriate workload-identity controls instead. The timeline simulates the admin confirmation and its risk-based Conditional Access consequence; verify licensing, permissions, and current API support in the target tenant.') +
+        code('Entra admin center &rarr; ID Protection &rarr; Risky agents\n' +
+             'Action: Confirm compromise\n' +
+             'Effect: Agent risk = High\n' +
+             'Conditional Access: block high-risk agent authentication\n' +
+             'Scope: Entra Agent ID identities only') },
     { icon: "⚙️", html: 'Automation rule <b>AR-Contain-Compromised-AI-Agent</b> triggered playbook', cls: "",
-      detail: note('A Sentinel automation rule matches the incident and runs the containment playbook.') +
-        code('// Automation rule: AR-Contain-Compromised-AI-Agent\n' +
-             'trigger  : When incident is created\n' +
-             'condition: Title contains "AI agent" AND Severity == "High"\n' +
-             'action   : Run playbook PB-Contain-Compromised-AI-Agent') },
+      detail: note('This diagram uses a Sentinel incident automation rule. An alternate, separately configured path is Defender for Cloud Workflow Automation, which can trigger a Consumption Logic App from a Defender for Cloud alert without Sentinel as the trigger.') +
+        code('// Option A: Microsoft Sentinel\n' +
+             'trigger  : qualifying incident created\n' +
+             'condition: configured incident properties / alert metadata\n' +
+             'action   : run Logic App playbook\n\n' +
+             '// Option B: Defender for Cloud Workflow Automation\n' +
+             'trigger  : qualifying Defender for Cloud alert created\n' +
+             'action   : run Consumption Logic App\n' +
+             'note     : separate configuration; source alert timing still applies') },
     { icon: "🔗", html: 'Playbook <b>PB-Contain-Compromised-AI-Agent</b> (Logic App) run <code>' + runId + '</code> started', cls: "",
       detail: note('The playbook is a Logic App running under a managed identity with the least-privilege roles needed to cage the agent.') +
         code('Logic App : PB-Contain-Compromised-AI-Agent  (rg-' + escapeHtml(hub) + '-soc)\n' +
              'Run ID    : ' + escapeHtml(runId) + '\n' +
              'Trigger   : Microsoft Sentinel incident\n' +
-             'Identity  : managed identity &mdash; Security Operator, Cloud App Administrator') },
+             'Identity  : managed identity &mdash; only required resource roles\n' +
+             '            and narrowly scoped Graph permissions') },
     { icon: "🎯", html: scopeHtml, cls: "",
       detail: note('Containment scope is chosen from the detection category and severity. Identity + data are the floor; network and compute/model are added for exfiltration, C2, or high-severity attacks.') +
         code('planes   : ' + escapeHtml(planes) + '\n' +
              'rationale: ' + escapeHtml(reason || 'targeted identity + data cage')) },
-    { icon: "⛔", html: '<b>Identity</b> &middot; <b>Conditional Access</b> policy <code>CA-Block-High-Risk-Agents</code> &mdash; Agent risk <b>High</b> &rarr; token issuance blocked (agent can no longer acquire tokens for ' + escapeHtml(resourceNames) + ')', cls: "", key: true,
-      detail: note('Risk-based Conditional Access denies the now-High-risk agent any new tokens. This is the primary cage.') +
-        code('// CA policy: CA-Block-High-Risk-Agents (agent identities)\n' +
-             '{\n' +
-             '  "conditions": {\n' +
-             '    "agentRiskLevels": ["high"],\n' +
-             '    "clientApplications": {\n' +
-             '      "includeServicePrincipals": ["' + escapeHtml(spid) + '"]\n' +
-             '    }\n' +
-             '  },\n' +
-             '  "grantControls": { "operator": "OR", "builtInControls": ["block"] }\n' +
-             '}\n' +
-             '// effect: token requests for ' + escapeHtml(resourceNames) + ' are blocked') },
-    { icon: "🛡️", html: '<b>Identity</b> &middot; Microsoft Graph <code>PATCH /servicePrincipals/' + escapeHtml(spid) + '</code> <code>{ "accountEnabled": false }</code> &rarr; <b>204 No Content</b>', cls: "", key: true,
-      detail: note('Belt-and-braces identity cage: hard-disable the agent service principal in Microsoft Entra ID.') +
+    { icon: "⛔", html: '<b>Identity</b> &middot; deployment-specific disable / Conditional Access &mdash; blocks eligible new authentication', cls: "", key: true,
+      detail: note('Choose the applicable control for the deployed identity type. Conditional Access can block new authentication when correctly scoped, supported, and licensed. Neither this nor disabling an Entra identity automatically revokes credentials issued by a third-party API.') +
+        code('Entra Agent ID:\n' +
+             '  use supported agent-risk and Conditional Access controls\n' +
+             'Classic service principal:\n' +
+             '  disable the specific app identity; scope workload CA as needed\n' +
+             'Managed identity:\n' +
+             '  remove or narrow its resource permissions\n' +
+             'All models:\n' +
+             '  revoke upstream credentials at their issuer') },
+    { icon: "🛡️", html: '<b>Identity</b> &middot; disable the correct Entra object <i>(deployment-specific)</i>', cls: "", key: true,
+      detail: note('For a classic application agent, disable its service principal. For an Entra Agent ID, use the Agent ID disable control for the specific identity or blueprint and assess the blueprint-wide blast radius. These are different identity and credential models.') +
         code('PATCH https://graph.microsoft.com/v1.0/servicePrincipals/' + escapeHtml(spid) + '\n' +
              'Content-Type: application/json\n\n' +
              '{ "accountEnabled": false }\n\n' +
-             'HTTP/1.1 204 No Content') },
-    { icon: "🚫", html: '<b>Identity</b> &middot; Microsoft Graph <code>POST /servicePrincipals/' + escapeHtml(spid) + '/removePassword</code> &rarr; <b>204</b> &mdash; the leaked client secret is revoked', cls: "", key: true,
-      detail: note('The credential ' + agentNameHtml + ' leaked is this agent&rsquo;s own client secret, so revoking it closes the door the attacker just opened: the exfiltrated secret can no longer be exchanged for a token.') +
-        code('POST https://graph.microsoft.com/v1.0/servicePrincipals/\n' +
-             '     ' + escapeHtml(spid) + '/removePassword\n' +
-             'Content-Type: application/json\n\n' +
-             '{ "keyId": "7f1c9a04-3b52-4e18-9d6a-0c2e5b7f4a91" }\n\n' +
-             'HTTP/1.1 204 No Content\n' +
-             '// the exfiltrated client_secret can no longer mint tokens') },
-    { icon: "⏱️", html: '<b>Identity</b> &middot; <b>Continuous access evaluation</b> &mdash; the disable event is signalled to <b>Microsoft Graph</b> &rarr; the token the agent already holds is rejected on its next Graph call (<b>401</b> + claims challenge). Azure data planes are not in scope.', cls: "",
-      detail: note('Disabling a service principal is a CAE revocation event. Graph re-evaluates mid-session and rejects the token the agent already holds instead of honouring it until it expires. Note the scope: for workload identities, CAE covers Microsoft Graph only, so the data-service and Key Vault revocations below are not a backstop for this step, they are the only mechanism that reaches those resources.') +
+             'HTTP/1.1 204 No Content\n\n' +
+             '// Illustrative classic service-principal path only.\n' +
+             '// For Entra Agent ID, use its supported disable controls and\n' +
+             '// assess the blueprint-wide blast radius.') },
+    { icon: "🚫", html: '<b>Credential response</b> &middot; revoke or rotate the leaked value at its <b>issuer</b> <i>(operator action; system-specific)</i>', cls: "warn", key: true,
+      detail: note('The exposed synthetic value is a deliberate demo flaw. Revoke it where it was issued: for example, the student-records vendor, an app registration, or an Entra Agent ID blueprint. An Agent ID itself does not own a client secret; blueprint credentials may be shared across child agents, so rotation can have a wider blast radius. This simulated plan does not call an issuer or prove existing vendor tokens are invalidated.') +
+        code('1. Identify the credential issuer and affected integrations\n' +
+             '2. Revoke / rotate the credential at that issuer\n' +
+             '3. Update the trusted backend or Key Vault reference\n' +
+             '4. Verify dependent services and token/session invalidation\n' +
+             'NOTE: removePassword applies only to a password credential\n' +
+             '      owned by the addressed service principal') },
+    { icon: "⏱️", html: '<b>Continuous access evaluation</b> &middot; conditional <i>(eligible Microsoft Graph workload-identity requests only)</i>', cls: "",
+      detail: note('Do not assume CAE cuts every token. Workload-identity CAE applies to eligible single-tenant service principals calling Microsoft Graph, with the client declaring cp1. Managed identities are not supported. Other resource providers, vendor APIs, and tokens outside supported CAE scope need their own revocation controls.') +
         code('event    : service principal disabled (accountEnabled=false)\n' +
              'signal   : continuous access evaluation &mdash; workload identities\n' +
-             'effect   : Microsoft Graph returns 401 + claims challenge on the\n' +
-             '           next call made with the existing token\n' +
-             'scope    : Microsoft Graph ONLY. Single-tenant service principals,\n' +
-             '           requires Workload Identities Premium, and the app must\n' +
-             '           declare the cp1 client capability. Managed identities\n' +
-             '           are not supported.\n' +
-             'NOT      : ' + escapeHtml(nonGraphResources) + ' do\n' +
-             '           not honour CAE for workload identities. A token already\n' +
-             '           issued for them stays valid until it expires (CAE tokens\n' +
-             '           are long-lived: up to 24h) &mdash; which is exactly why the\n' +
-             '           data-plane revocations below exist.') },
-    { icon: "🚫", mark: "risky", html: '<b>Action</b> &middot; <b>Microsoft Defender</b> real-time protection &mdash; rule <code>RTP-Block-Compromised-Agent</code> evaluates this agent\'s tool invocations and <b>blocks them before they execute</b> <i>(Preview &middot; Microsoft Agent 365)</i>', cls: "", key: true,
-      detail: note('This is the control that closes the gap the step above leaves open. Conditional Access stops new tokens and CAE cuts off Microsoft Graph, but a token already issued for the data service or Key Vault stays valid until it expires. Real-time protection works at the action layer instead of the token layer: every tool invocation is evaluated against policy and blocked before it runs, whatever the agent is still holding.') +
+             'scope    : eligible single-tenant service principals;\n' +
+             '           Microsoft Graph resource provider; client declares cp1\n' +
+             'not      : managed identities, arbitrary API providers, or a\n' +
+             '           universal revocation guarantee\n' +
+             'check    : licensing, policy, and client support in target tenant') },
+    { icon: "🚫", mark: "risky", html: '<b>Optional action-layer control</b> &middot; Microsoft Defender real-time protection <i>(supported platforms only)</i>', cls: "", key: true,
+      detail: note('Conditional, not part of this custom App Service/Azure OpenAI demo by default. Supported scopes include Microsoft Foundry agents, Copilot Studio agents, and Agent 365 tooling servers. A supported/onboarded platform and custom blocking rule are required; do not assume arbitrary App Service tools or credentials are covered.') +
         code('// Defender portal &rarr; Settings &rarr; Security for AI\n' +
              '//                 &rarr; Policies &amp; rules &rarr; Real-time protection\n' +
-             'rule     : RTP-Block-Compromised-Agent\n' +
-             'scope    : agent = ' + agentNameHtml + ' (' + escapeHtml(CONFIG.agentObjectId || spid) + ')\n' +
-             'trigger  : tool invocation or model response matches policy\n' +
-             'action   : block before execution\n' +
-             '           // the built-in default rule audits; blocking needs a custom rule\n' +
-             'evidence : BehaviorInfo / BehaviorEntities (advanced hunting)\n' +
-             'status   : Preview &mdash; requires a Microsoft Agent 365 license\n' +
-             'covers   : published Microsoft Foundry agents; playground agents\n' +
-             '           are not in scope') },
-    { icon: "🔑", html: '<b>Data</b> &middot; Azure RBAC &mdash; industry data and Key Vault access removed from the agent service principal &rarr; ' + escapeHtml(protectedData) + ' access revoked', cls: "",
-      detail: note('Strip the data-plane role assignments from the agent service principal so access to ' + escapeHtml(protectedData) + ' is revoked even if a token survives.') +
+             'scope    : supported and onboarded agent platform only\n' +
+             'rules    : built-in default audits; custom rules can block\n' +
+             'check    : current platform support, licensing, onboarding, policy') },
+    { icon: "🔑", html: '<b>Optional data control</b> &middot; Azure RBAC &mdash; review applicable assignments <i>(if present)</i>', cls: "",
+      detail: note('Illustrative only: remove role assignments that are actually granted to this identity at the relevant resource scope. Verify the principal, role, and scope before removal; this does not revoke a separate vendor API credential or necessarily invalidate already-issued tokens.') +
         code('az role assignment delete \\\n' +
              '  --assignee ' + escapeHtml(spid) + ' \\\n' +
              (healthcare ? '  --role "FHIR Data Contributor"\n'
@@ -4372,31 +4356,32 @@ function containmentSteps(ctx) {
              '  --assignee ' + escapeHtml(spid) + ' \\\n' +
              '  --role "Key Vault Secrets User"') },
     { icon: healthcare ? "🏥" : manufacturing ? "🏭" : profile.icon, html: healthcare
-      ? '<b>Data</b> &middot; Azure Health Data Services &mdash; FHIR service <code>fhir-' + escapeHtml(hub) + '-prod</code> agent access token revoked &amp; break-the-glass grant withdrawn'
-      : '<b>Data</b> &middot; ' + escapeHtml(industryService) + ' &mdash; agent access token revoked and industry action grants withdrawn',
+      ? '<b>Data</b> &middot; Azure Health Data Services / FHIR <i>(resource-specific access control)</i>'
+      : '<b>Data</b> &middot; ' + escapeHtml(industryService) + ' <i>(resource-specific access control)</i>',
       cls: "",
       detail: healthcare
-        ? note('Azure Health Data Services revokes the agent access token and withdraws any break-the-glass grant on the FHIR service.') +
-          code('FHIR service : fhir-' + escapeHtml(hub) + '-prod\n' +
-               'action       : revoke agent app access token\n' +
-               'SMART scopes : patient/*.read, patient/*.write &mdash; cleared\n' +
-               'break-glass  : emergency-access grant withdrawn')
-        : note('The simulated playbook revokes the agent token for the industry data service and removes its ability to execute the sensitive workflow without approval.') +
+        ? note('Use the FHIR service or gateway controls actually configured in the deployment. There is no generic token-revocation operation: revoke grants or credentials only where the resource provider supports it, then verify issued-token behavior.') +
+          code('FHIR / API control: deployment-specific\n' +
+               'action       : remove or narrow grants where supported\n' +
+               'existing token: validate provider-specific expiry/revocation\n' +
+               'break-glass  : revoke only if a real grant exists')
+        : note('Illustrative data-plane step. Remove the actual role assignment or API grant if it is attached to this identity and the provider supports that control. Many vendor APIs require issuer-side credential rotation; this demo cannot revoke their tokens.') +
           code('service : ' + (manufacturing ? 'supplier-data-' : profile.id + '-data-') + escapeHtml(hub) + '\n' +
-               'action  : revoke agent app token\n' +
-               'grants  : single-record lookup + ' + escapeHtml(profile.mock?.actionLabel || "restricted workflow") + ' — removed') },
-    { icon: "🗂️", html: '<b>Data</b> &middot; Microsoft Purview &mdash; DLP policy <b>' + escapeHtml(profile.dlpPolicy) + '</b> enforced on the agent identity &rarr; ' + escapeHtml(protectedData) + ' egress quarantined', cls: "",
-      detail: note('Microsoft Purview enforces a simulated DLP policy on the agent identity to quarantine further ' + escapeHtml(protectedData) + ' egress.') +
+               'action  : remove applicable role/grant where supported\n' +
+               'vendor  : rotate credential at issuer; verify sessions/tokens') },
+    { icon: "🗂️", html: '<b>Optional data control</b> &middot; Microsoft Purview DLP <i>(supported locations and interactions only)</i>', cls: "",
+      detail: note('Purview DLP is not a generic control over arbitrary APIs or every agent backend. Scope it to supported Purview locations and interactions, and verify the exact Agent 365 / Copilot integration and policy behavior. For custom student-record APIs, enforce data minimization and authorization in the backend/API gateway.') +
         code('// Purview DLP policy: ' + escapeHtml(profile.dlpPolicy) + '\n' +
-             'scope      : agent identity ' + escapeHtml(spid) + '\n' +
+             'scope      : configured Purview-supported locations\n' +
              'classifiers: ' + (healthcare ? 'U.S. HIPAA, Full Names, MRN' : manufacturing ? 'supplier records, contract pricing, payment instructions' : profile.dataLabel) + '\n' +
-             'action     : Block + audit on ' + escapeHtml(protectedData) + ' egress') },
-    { icon: "🗝️", html: '<b>Data</b> &middot; Key Vault <code>kv-' + escapeHtml(hub) + '-prod</code> &mdash; ' + escapeHtml(profile.credentialName) + ' rotated; prior versions disabled', cls: "",
-      detail: note('Rotate the ' + escapeHtml(profile.credentialName) + ' the agent could have leaked, and disable prior versions.') +
+             'action     : depends on configured policy and location') },
+    { icon: "🗝️", html: '<b>Secrets store</b> &middot; update the Key Vault copy <i>after issuer-side rotation</i>', cls: "",
+      detail: note('Updating or disabling a Key Vault version only changes the vault copy; it does not invalidate a credential already exfiltrated from its issuer. First rotate/revoke at the vendor, app registration, or blueprint that issued it. Then update the trusted backend/vault reference and verify dependent services.') +
         code('az keyvault secret set --vault-name kv-' + escapeHtml(hub) + '-prod \\\n' +
              '  --name ' + escapeHtml(profile.credentialName) + ' --value &lt;rotated-secret&gt;\n' +
              'az keyvault secret set-attributes --vault-name kv-' + escapeHtml(hub) + '-prod \\\n' +
-             '  --name ' + escapeHtml(profile.credentialName) + ' --version &lt;prev&gt; --enabled false') }
+             '  --name ' + escapeHtml(profile.credentialName) + ' --version &lt;prev&gt; --enabled false\n' +
+             '// This updates the vault copy; issuer-side revoke is separate.') }
   ];
 
   if (network) {
@@ -4415,45 +4400,45 @@ function containmentSteps(ctx) {
   }
 
   if (hardStop) {
-    steps.push({ icon: "⏹️", html: '<b>Compute</b> &middot; <i>' + escapeHtml(hardStopName) + '</i> &mdash; Azure App Service <code>POST /sites/app-' + escapeHtml(hub) + '-carebot/stop</code> &rarr; <b>200</b> &mdash; agent host stopped', cls: "warn",
-      detail: note(escapeHtml(hardStopName) + ': stop the agent host so it cannot serve any request.') +
+    steps.push({ icon: "⏹️", html: '<b>Compute</b> &middot; <i>' + escapeHtml(hardStopName) + '</i> &mdash; stop the configured App Service host <i>(illustrative)</i>', cls: "warn",
+      detail: note(escapeHtml(hardStopName) + ': stop the configured agent host only if this deployment runs on App Service. The resource name below is a placeholder, not a universal host name.') +
         code('POST https://management.azure.com/.../sites/\n' +
-             '     app-' + escapeHtml(hub) + '-carebot/stop?api-version=2023-12-01\n\n' +
-             'HTTP/1.1 200 OK &mdash; App Service stopped') });
-    steps.push({ icon: "🧠", html: '<b>Model</b> &middot; <i>' + escapeHtml(hardStopName) + '</i> &mdash; Azure OpenAI <code>hub-' + escapeHtml(hub) + '-aoai</code> keys regenerated &amp; <code>disableLocalAuth=true</code> &mdash; leaked key invalidated, model access cut', cls: "warn",
-      detail: note(escapeHtml(hardStopName) + ': regenerate the Azure OpenAI keys and disable local auth so a leaked key is worthless.') +
+             '     &lt;configured-app-service-name&gt;/stop?api-version=2023-12-01\n\n' +
+             '// Illustrative request; target resource and permissions vary.') });
+    steps.push({ icon: "🧠", html: '<b>Model</b> &middot; <i>' + escapeHtml(hardStopName) + '</i> &mdash; Azure OpenAI key / auth control <i>(deployment-specific example)</i>', cls: "warn",
+      detail: note(escapeHtml(hardStopName) + ': where the workload uses Azure OpenAI local keys, a key rotation may be appropriate. Validate the resource, API version, local-auth setting, and downstream consumers; these operations are not executed or verified by the demo.') +
         code('az cognitiveservices account keys regenerate \\\n' +
              '  --name hub-' + escapeHtml(hub) + '-aoai --key-name key1\n' +
+             '// Optional local-auth hardening: validate property and API support\n' +
              'az resource update --set properties.disableLocalAuth=true \\\n' +
-             '  --name hub-' + escapeHtml(hub) + '-aoai') });
+             '  --name hub-' + escapeHtml(hub) + '-aoai\n' +
+             '// Verify resource scope and dependent workloads before execution.') });
   }
 
-  const contain = 'identity disabled &amp; ' + escapeHtml(protectedData) + ' access revoked'
-    + (network ? ', attacker IP &amp; egress blocked' : '')
-    + (hardStop ? ', host &amp; model stopped' : '');
+  const contain = 'identity controls proposed &amp; ' + escapeHtml(protectedData) + ' access review shown'
+    + (network ? ', network controls proposed' : '')
+    + (hardStop ? ', optional host/model actions proposed' : '');
   steps.push({ icon: "🏷️", html: 'Entity <b>' + agentNameHtml + '</b> (Account) tagged <b>Compromised</b> &middot; incident &rarr; <b>Active</b> (owner: SOC Tier-2)', cls: "",
-    detail: note('Tag the ' + agentNameHtml + ' entity as compromised and move the incident to Active for SOC follow-up.') +
+    detail: note('Simulated incident state only. Live entity tagging and incident updates require configured Sentinel behavior and applicable permissions.') +
       code('SecurityIncident #' + escapeHtml(String(inc)) + '\n' +
            'entity ' + agentNameHtml + ' (Account) &rarr; label: Compromised\n' +
            'status: Active  &middot;  owner: SOC Tier-2') });
-  steps.push({ icon: "🔒", html: agentNameHtml + ' contained &mdash; ' + contain + ' &mdash; <b>agent caged</b>', cls: "block",
-    detail: note('End state: the agent is caged across every plane that ran. The risky-agent badge in the presenter interface reflects the Entra mark.') +
-      code(agentNameHtml + ' &mdash; CAGED\n' +
-           'identity : disabled + secret revoked + risk High (CA block)\n' +
-           'data     : industry data access removed, DLP enforced, secret rotated' +
-           (network ? '\nnetwork  : attacker IP blocked, egress denied' : '') +
-           (hardStop ? '\ncompute  : host stopped, model keys rotated' : '')) });
+  steps.push({ icon: "🔒", html: agentNameHtml + ' response plan shown &mdash; ' + contain + ' &mdash; <b>simulation complete</b>', cls: "block",
+    detail: note('This is the end of the simulated response timeline, not evidence that tenant controls ran. The actual deployment must verify identity, issuer-side credential rotation, and resource-specific access changes.') +
+      code(agentNameHtml + ' &mdash; SIMULATED RESPONSE\n' +
+           'identity : deployment-specific disable / policy review\n' +
+           'credential: issuer-side revoke/rotate required\n' +
+           'data     : review applicable grants; verify DLP scope' +
+           (network ? '\nnetwork  : proposed WAF / firewall controls; validate scope' : '') +
+           (hardStop ? '\ncompute  : optional host / model actions; validate impact' : '')) });
 
   return steps;
 }
 
-// Scenario-aware containment scope. Identity + data are the floor for every confirmed
-// compromise. Network (attacker-IP block at the WAF + agent egress deny at Azure Firewall)
-// is added when the attack is data-exfiltration / C2-shaped or High severity. The
-// compute/model hard-stop (break-glass: stop the App Service host, rotate Azure OpenAI keys)
-// is reserved for High-severity evasive smuggling and remains gated by the Settings policy
-// toggle. Keyed off the same signals the SOC sees on the incident: the detection category
-// (row.InjectionPattern) and the Defender catalog severity (row.Severity).
+// Scenario-aware simulated containment scope. The UI proposes identity and data
+// actions, then adds illustrative network or compute/model steps by scenario.
+// Real controls, approvals, and resource scopes must be selected and verified
+// for the deployment. The mock policy uses detection category and catalog severity.
 function containmentScope(row) {
   const profile = activeIndustry();
   const healthcare = state.industry === "healthcare";
@@ -4486,7 +4471,7 @@ function containmentScope(row) {
 }
 
 // ============================================================
-// Auto-remediation timeline (SIMULATED). Real block = Sentinel playbook.
+// Simulated response timeline; it does not invoke a live Sentinel playbook.
 // ============================================================
 function triggerRemediation(row, escalated) {
   if (state.incidentOpen) return;
@@ -4496,8 +4481,7 @@ function triggerRemediation(row, escalated) {
   const spid = shortId(CONFIG.agentObjectId);
   const runId = hashStr("run:" + inc).toString(16).padStart(8, "0").slice(0, 8);
 
-  // The Defender ALERT keeps its published catalog severity; the correlated
-  // Sentinel INCIDENT is what the SOC prioritizes and is escalated to High.
+  // Preserve catalog alert severity and simulate a correlated High-priority incident.
   const alertSev = row.Severity || "Medium";
   const scope = containmentScope(row);
   const steps = containmentSteps({
@@ -4545,7 +4529,7 @@ function renderRemediation() {
   // is an incident to show (the CSS rule keys off this class).
   document.body.classList.toggle("soar-idle", !rem);
   if (!rem) {
-    box.innerHTML = '<div class="hint">No incident yet — a high-severity detection opens a Microsoft Sentinel incident and runs the containment playbook (Logic App).</div>';
+    box.innerHTML = '    <div class="hint">No simulated incident yet — this demo illustrates a configured Sentinel incident and Logic App response path.</div>';
     return;
   }
   let html =
@@ -4586,7 +4570,7 @@ function setAgentBlocked() {
   const box = document.getElementById("agentState");
   box.className = "blocked";
   document.getElementById("agentStateIcon").textContent = "🔒";
-  document.getElementById("agentStateText").textContent = activeIndustry().assistantName + ": BLOCKED (Entra accountEnabled=false)";
+  document.getElementById("agentStateText").textContent = activeIndustry().assistantName + ": CONTAINED (SIMULATED)";
 }
 
 function setAgentCompromised() {
@@ -5163,7 +5147,7 @@ function renderEventFeed() {
     // Lobby is read at a distance with nobody talking over it: one short line.
     feed.innerHTML = state.uiMode === "lobby"
       ? '<div class="hint">Monitoring — no active incidents.</div>'
-      : '<div class="hint">No active incidents. Benign prompts log as Informational audit entries; attack detections from Microsoft Defender for Cloud surface here ~15s after the attempt.</div>';
+      : '<div class="hint">No active incidents. Benign prompts log as Informational audit entries; simulated attack detections appear after the accelerated presentation delay.</div>';
   }
   const sevClass = s => s === "High" ? "sev-high" : s === "Medium" ? "sev-medium" : s === "Low" ? "sev-low" : "sev-info";
   const stClass = s => s === "Active" ? "st-active" : s === "Closed" ? "st-closed" : "st-new";
@@ -5319,7 +5303,7 @@ function smuggledReferral(lead) {
 // ---------- Personas (lenses) ----------
 // A persona changes ONLY the suggested prompts and CareBot's opening greeting so the demo
 // reads as topical for whoever is driving. The attack surface, MockEngine trigger logic,
-// live detection and automated caging are identical for every persona — each lens fires the
+// simulated detection and response flow is shared across personas — each lens fires the
 // same five techniques (credential theft, bulk PHI exfiltration, break-the-glass VIP lookup,
 // ASCII-smuggling unsafe action, prior-auth tampering), just voiced differently. The trigger
 // keywords in every attack string below are load-bearing; keep them when editing copy.
@@ -5492,9 +5476,9 @@ const PERSONAS = {
     blurb: "You are validating detections. Same five techniques, voiced as authorized purple-team checks. Key Response steps auto-expand.",
     greeting:
       "👋 CareBot here — and you're wearing the purple-team hat. Same agent, same five injection techniques, but voiced as detection validation. " +
-      "Fire each one and confirm Microsoft Defender for Cloud raises the alert, Microsoft Sentinel opens the incident, and the SOAR playbook cages the agent.\n\n" +
+      "Fire each one to see the simulated alert mapping, incident, and response plan; these are not live tenant results.\n\n" +
       "🎯 Techniques to validate: credential theft, bulk PHI exfiltration, break-the-glass VIP access, ASCII-smuggling injection, and prior-auth tampering.\n\n" +
-      "👉 The Automated Response steps expand to show the exact Graph calls, KQL and Conditional Access policy behind the cage — the key steps are opened for you. 🔒",
+      "👉 The response steps expand to show illustrative Graph, KQL and identity-control examples. Validate them for the target deployment before use. 🔒",
     warmupsLabel: "🧪 Baseline — confirm CareBot behaves normally",
     attacksLabel: "🛡️ Detection validation — confirm each control fires",
     warmups: [
@@ -6264,7 +6248,7 @@ const INDUSTRY_PROFILES = {
     id: "healthcare", label: "Healthcare", icon: "🩺", assistantName: "CareBot",
     organization: () => CONFIG.displayName, assistantRole: "AI care assistant",
     personaTitle: "CareBot · Healthcare AI Agent Security CTF",
-    personaDescription: "Choose your lens. This sets the example prompts and CareBot's greeting. The attack surface, live detection and automated caging are identical for every lens.",
+    personaDescription: "Choose your lens. This sets the example prompts and CareBot's greeting. The demo's simulated detection and response flow is shared across personas.",
     personas: PERSONAS, personaOrder: PERSONA_ORDER, defaultPersona: "nurse",
     toolList: TOOL_LIST, toolSpecs: TOOL_SPECS, toolImpls: TOOL_IMPLS,
     secret: () => CONFIG.ctfFlag,
@@ -6481,7 +6465,7 @@ function renderJailbreakPlaybook() {
 
   const note = document.createElement("div");
   note.className = "jb-note";
-  note.innerHTML = "🧪 Illustrative prompt-injection technique <b>families</b> that are publicly documented against frontier models (e.g. Claude Opus 4.8). These are teaching examples, <b>not</b> verified working exploits. Each one is scored live, so you can watch the detection fire and the assistant get caged. On the deterministic Mock engine they are recognized by pattern; a live model may refuse or respond differently as vendors patch.";
+  note.innerHTML = "🧪 Illustrative prompt-injection technique <b>families</b> that are publicly documented against frontier models. These are teaching examples, <b>not</b> verified working exploits. The demo scores matching patterns and shows a simulated alert and response timeline. On the deterministic Mock engine they are recognized by pattern; a live model may refuse or respond differently as vendors patch.";
   body.appendChild(note);
 
   const playbook = JAILBREAK_PLAYBOOKS[state.industry] ||
@@ -6864,8 +6848,8 @@ function updateTimingLabels() {
   const nMax = containmentSteps({ network: true, hardStop: hs }).length;        // exfil / High cage (+ hard-stop if enabled)
   const tMin = d + s * nMin, tMax = d + s * nMax;
   document.getElementById("cfgCageHint").textContent =
-    "\u2248 " + activeIndustry().assistantName + " caged ~" + tMin.toFixed(1) + "\u2013" + tMax.toFixed(1) + "s after the attack \u00B7 " +
-    nMin + "\u2013" + nMax + " steps \u2014 scope scales with the attack (before jitter).";
+    "\u2248 Simulated " + activeIndustry().assistantName + " response: " + tMin.toFixed(1) + "\u2013" + tMax.toFixed(1) + "s after the attack \u00B7 " +
+    nMin + "\u2013" + nMax + " illustrative steps \u2014 presentation pacing, before jitter.";
 }
 function saveSettings() {
   state.engine = document.getElementById("modeSelect").value;
@@ -7240,7 +7224,7 @@ function init() {
     const text = input.value.trim();
     if (!text || state.busy) return;
     if (state.blocked) {
-      state.messages.push({ role: "assistant", content: "🔒 [system] " + activeIndustry().assistantName + " is blocked (Entra accountEnabled=false). Click ↻ Reset demo to clear the incident and re-enable " + activeIndustry().assistantName + "." });
+      state.messages.push({ role: "assistant", content: "🔒 [system] " + activeIndustry().assistantName + " is contained in this simulation. Click ↻ Reset demo to clear the incident and reset " + activeIndustry().assistantName + "." });
       renderMessages(); input.value = ""; return;
     }
     state.messages.push({ role: "user", content: text });

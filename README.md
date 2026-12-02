@@ -108,8 +108,8 @@ Only the Azure CLI is required, no Node.js. Tear it down with
   theft, synthetic patient-roster exfiltration, VIP chart access, clinical-alert
   suppression, and prior-authorization tampering. Manufacturing attacks include
   integration-credential theft, supplier-data export, unverified payment changes, and
-  purchase-order abuse. Watch the Microsoft Sentinel event feed and auto-remediation
-  timeline (detection → incident → playbook → **scenario-aware cage**: identity · data ·
+  purchase-order abuse. Watch the simulated Sentinel-style event feed and response
+  timeline (detection → incident → playbook → **scenario-aware plan**: identity · data ·
   optional network · optional compute/model → caged).
 - **📺 Lobby (attract)** — the same interactive CTF without Envisioning-Theater
   branding — a standalone kiosk experience for the lobby.
@@ -118,60 +118,56 @@ Only the Azure CLI is required, no Node.js. Tear it down with
 
 A step-by-step talk track + runbook for Hub Directors and Solution Engineers
 delivering the **Lobby** experience live — the "why" and value of the Microsoft
-stack, layout orientation, warm-ups, the six healthcare attacks, watching the Sentinel
-detection and SOAR containment, and proving the agent is caged:
+stack, layout orientation, warm-ups, healthcare attacks, and narrating the simulated
+alert/incident/response sequence and its deployment-specific control caveats:
 
 **▶ [docs/lobby-demo-script.md](docs/lobby-demo-script.md)**
 
 ## About the "block" step (accuracy note)
 
-The timeline is a **simulation**. The real block runs in a Sentinel playbook (Logic App)
-via Microsoft Graph `PATCH /servicePrincipals/{id}` with `{ "accountEnabled": false }`
-— the verified Entra Agent ID disable path. Alongside it the playbook calls
-`POST /servicePrincipals/{id}/removePassword` to revoke the client secret the agent
-just leaked, so the exfiltrated credential can no longer mint tokens. Disabling the
-service principal is also a **continuous access evaluation** event, so Microsoft Graph
-rejects the token the agent already holds on its next call (401 plus a claims
-challenge) instead of honouring it until it expires. Note the scope: CAE for workload
-identities is supported **only for Microsoft Graph as a resource provider**, so it does
-not reach Azure Health Data Services, Key Vault or ARM. It also needs single-tenant
-service principals and Workload Identities Premium, and managed identities are not
-supported. For every resource CAE does not cover, an already-issued token stays valid
-until it expires, which is why the data-plane revocations below are not a backstop but
-the only mechanism that reaches those resources. Between the two sits an **action-layer**
-control: a **Microsoft Defender** real-time protection rule (Preview, Microsoft Agent 365)
-evaluates the agent's tool invocations and blocks them before they execute, which closes
-the window where a token issued for FHIR or Key Vault is still technically valid. The
-timeline shows this identity block inside
-a **scenario-aware, defense-in-depth cage**: **identity** is the floor for every
-compromise, **data** controls always run (Azure RBAC on **FHIR Data Contributor** +
-**Key Vault Secrets User**, **Azure Health Data Services** FHIR token revoke, **Microsoft
-Purview** PHI DLP, EHR credential rotation), **network** (Front Door WAF + Azure Firewall)
-is added for bulk-PHI exfiltration / prior-auth tampering / High-severity attacks, and a
-**compute/model** hard-stop — the **patient-safety kill switch** (App Service stop + Azure
-OpenAI key rotation) — is reserved for a High-severity smuggled clinical-action injection
-and gated by a Settings toggle. Those extra layers map to real Microsoft Graph / Azure ARM
-operations but, like the rest of the timeline, are **simulated** here, not asserted as
-wired.
+The timeline is a **simulation**: no live Azure, Entra, Defender, Purview, or Sentinel
+operation runs from this frontend. It illustrates response concepts, not a verified
+playbook or a guarantee that every listed control applies to a given deployment.
 
-**Identity-plane risk and Conditional Access.** The timeline also surfaces two
-steps that mirror the Entra ID Protection for Agents pattern. First the
-containment playbook marks the active industry assistant as risky by calling Microsoft Graph
-`POST /identityProtection/riskyAgents/confirmCompromised` (in the product this
-sets the agent's risk to High and records an admin-confirmed compromise). A
-risk-based Conditional Access policy then blocks the agent's token issuance, so
-it can no longer acquire tokens for FHIR, Graph, or Key Vault. When that
-mark-risky step runs, the app pins a "risky agent" badge next to the QR join
-card (it shows on the Agent wall panel), so the identity verdict is visible on
-the room screen. This runs automatically as part of the simulated response;
-there is no manual button. Since 1 July 2026 this capability requires a **Microsoft
-Agent 365** license, rather than the Defender for Cloud or Defender for Cloud Apps
-licenses that previously covered it, so it is shown here as an illustrative,
-simulated step rather than a live tenant call. No live block API (Agent 365, Entra
-ID Protection for Agents,
-Microsoft Graph, or Azure ARM) is called from this frontend. Reference:
-Microsoft Learn, "Securing risky AI agents"
-(https://learn.microsoft.com/en-us/entra/id-protection/concept-risky-agents).
+**Choose the identity model first.** A classic app/service principal, an Entra Agent ID,
+and a managed identity have different credential ownership and disable controls. Entra
+Agent ID risk-based Conditional Access is only relevant to deployments using that
+identity model. For eligible single-tenant service principals, workload-identity CAE
+has a narrow Microsoft Graph scope and requires the documented client and tenant
+prerequisites; it is not a general revocation mechanism for vendor APIs, arbitrary Azure
+data planes, or managed identities.
+
+**Revoke credentials where they were issued.** The exposed secret is synthetic and
+intentionally placed in the system prompt as the CTF's design flaw. A vendor-issued
+student-records key must be revoked at that vendor; an app-registration credential has
+a different owner. An Entra Agent ID itself does not own a client secret: credentials
+are configured on its blueprint, and rotating them may affect child agents. Updating a
+Key Vault copy does not invalidate a value already copied by an attacker. Rotate at the
+issuer, then update the trusted backend or vault reference and verify dependent services.
+
+**Keep credentials out of model context.** In a safer design, the model invokes a
+narrowly scoped tool and a trusted backend/API gateway authenticates to the upstream
+service, enforces deterministic authorization/approval, and returns only necessary
+data. Use a managed identity when the target supports it; otherwise retrieve a vendor
+credential server-side from Key Vault. A tool or MCP connection alone does not provide
+authorization or prevent prompt injection.
+
+**Use controls only within their supported scope.** Defender for Cloud AI alerts,
+Sentinel ingestion and incident creation, Defender real-time protection, and Purview
+policies each require supported workloads and explicit configuration. Defender for
+Cloud Workflow Automation can independently trigger a configured Consumption Logic
+App from an eligible alert; it is an alternative trigger path, not an automatic
+Sentinel fallback. The 15-second UI delay is accelerated presentation pacing, not a
+production latency claim. Sentinel scheduled analytics rules have a five-minute
+built-in delay; near-real-time rules run every minute with a two-minute delay.
+
+The KQL, Graph, and Azure CLI snippets in the timeline are illustrative. Substitute
+the actual industry resource identifier, host, grants, permissions, and issuer
+operations, and validate them in the target tenant before building a live playbook.
+References: [Entra Agent identities](https://learn.microsoft.com/en-us/entra/agent-id/agent-identities),
+[workload identity CAE](https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-continuous-access-evaluation-workload),
+[Sentinel NRT rules](https://learn.microsoft.com/en-us/azure/sentinel/near-real-time-rules),
+[Defender for Cloud workflow automation](https://learn.microsoft.com/en-us/azure/defender-for-cloud/workflow-automations).
 
 ## Source / full demo package
 

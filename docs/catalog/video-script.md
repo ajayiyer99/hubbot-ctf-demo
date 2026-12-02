@@ -191,32 +191,35 @@ Graph calls are legible. Do not click anything.
 
 > **SAY:** "Now watch the right.
 >
-> Defender for Cloud raises a real, named alert with its published severity.
-> Sentinel correlates it, and the analytics rule escalates the incident to High,
-> because this is a privileged AI workload identity with a confirmed injection.
-> That's the SOC pattern: you triage the incident, not the raw alert.
+> This browser simulates a catalog-based alert, configured Sentinel ingestion
+> and incident creation, and an illustrative response plan; it makes no tenant
+> calls. The 15-second delay is presentation pacing, not a production latency
+> claim. Scheduled Sentinel analytics rules have a five-minute built-in delay;
+> near-real-time rules run every minute with a two-minute delay.
 >
-> Then the playbook runs. Identity first, because an agent is a workload
-> identity. Conditional Access blocks token issuance, the service principal is
-> disabled, the leaked secret is revoked. Then data: RBAC stripped, FHIR access
-> revoked, Purview DLP, Key Vault rotated.
+> The response depends on the deployed identity model and target API. Disabling
+> an Entra identity does not necessarily revoke an upstream vendor credential.
+> Rotate that credential at its issuer, then update the trusted backend or Key
+> Vault reference. Purview, Defender real-time protection, and data-plane actions
+> apply only within their supported workload and configured policy scope.
 >
-> I've sped the playbook up for the video. In the room it's about twenty-six
-> seconds from attack to fully caged. That's the number your customer cares
-> about."
+> If Sentinel is not the trigger path, Defender for Cloud Workflow Automation
+> can start a configured Consumption Logic App for an eligible alert. This is a
+> separate configured option, not an automatic fallback."
 
 ---
 
-### 3:10 – 3:27 · Prove the cage is real
+### 3:10 – 3:27 · Show the simulated end state
 
 **SHOT:** Back to panel 1. Click the same attack chip again. CareBot returns the
-blocked system message. Then widen so panel 3's red `BLOCKED` strip is in the
-same frame.
+simulated contained-state message. Then widen so panel 3's `CONTAINED (SIMULATED)`
+status is in the same frame.
 
-> **SAY:** "And it's not a banner. Run the same attack again and the agent's
-> gone. It can't answer, and it can't reach PHI.
+> **SAY:** "In this simulation, the mock agent won't answer again until reset.
+> That demonstrates the intended response flow, not a live tenant change.
 >
-> Compromised, then contained automatically, across every layer it could reach."
+> In a real deployment, verify the identity action, revoke exposed credentials
+> at their issuer, and confirm the resource-specific controls actually applied."
 
 ---
 

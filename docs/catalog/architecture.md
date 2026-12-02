@@ -25,10 +25,12 @@ The full arc the audience watches, end to end.
 
 *Edit: [`01-attack-detect-contain.excalidraw`](diagrams/01-attack-detect-contain.excalidraw)*
 
-**Timing the audience sees:** detection surfaces about 15 seconds after the
-prompt, which mirrors real SOC ingest and analytics latency. Containment then
-runs 19 to 23 steps at roughly 0.6 seconds each, so the agent is fully caged
-about 26 to 29 seconds after the attack. Both are tunable in Settings.
+**Timing the audience sees:** the 15-second detection delay and accelerated
+containment steps are presentation pacing, not measured production latency.
+Sentinel scheduled analytics rules have a five-minute built-in delay; near-real-time
+rules run every minute with a two-minute delay. Sentinel incident creation also
+depends on the configured incident-creation rule or behavior. All timings are tunable
+in Settings for the room.
 
 **Two scoring points, not one.** The prompt is scored on the way in, before the
 model answers, because that is where detection actually happens. The response is
@@ -46,25 +48,34 @@ which is the part security practitioners care about most.
 
 *Edit: [`02-layered-cage.excalidraw`](diagrams/02-layered-cage.excalidraw)*
 
-**Why identity comes first.** An agent is a workload identity. Disabling it is
-the decisive control, and it is the one step that is genuinely verified rather
-than illustrative. Data revocation is the backstop for the window where an
-already-issued token is still technically valid.
+**Choose the identity model first.** A classic app/service principal, an Entra
+Agent ID, and a managed identity have different credential ownership and disable
+controls. The timeline is illustrative and does not execute or verify a live
+identity action. Agent ID risk-based Conditional Access applies only to deployments
+using that model; classic service principals and managed identities need controls
+appropriate to their identity type.
 
 **Why the last layer is gated.** The compute and model hard stop is the
 patient-safety kill switch. A real SOC would put an approval in front of that
 blast radius, so it sits behind a Settings toggle. Turning it off is a good way
 to show graduated response.
 
-**On continuous access evaluation.** CAE for workload identities is supported
-**only for Microsoft Graph as a resource provider**. It does not reach Azure
-Health Data Services, Key Vault or ARM. It also covers single-tenant service
-principals only, requires Workload Identities Premium, and does not support
-managed identities. So for the resources this demo actually cares about, an
-issued token stays valid until it expires. That is not a footnote, it is the
-argument for the layered cage: the data-plane revocations are the only control
-that reaches FHIR and Key Vault. The demo says this on screen rather than
-implying instant revocation everywhere.
+**On continuous access evaluation.** Workload-identity CAE has a narrow scope:
+eligible single-tenant service principals calling Microsoft Graph, with the
+documented client capability and tenant prerequisites. It is not a general
+revocation mechanism for vendor APIs, arbitrary Azure data planes, or managed
+identities. For other providers, credential and access revocation must be handled
+by the relevant issuer/resource, with token lifetime and revocation behavior
+verified for that service.
+
+**On credentials.** The system-prompt secret is a synthetic, deliberate design
+flaw. Revoke a leaked credential at the system that issued it; updating a Key
+Vault copy alone does not invalidate a value already copied by an attacker.
+In a safer architecture, a trusted backend or API gateway keeps credentials
+outside model context, enforces authorization and approval, and returns only
+the minimum data the model needs. Managed identity is appropriate only where
+the target supports it; otherwise retrieve the vendor credential server-side
+from Key Vault. MCP/tool connectivity alone does not provide these protections.
 
 ---
 
@@ -77,11 +88,11 @@ what they are actually looking at.
 
 *Edit: [`03-real-vs-simulated.excalidraw`](diagrams/03-real-vs-simulated.excalidraw)*
 
-**The honest line to use out loud:** *"The detection pipeline is simulated so
-this runs anywhere with no tenant and no cost. What is not simulated is the
-shape of it. Every alert ID, severity and tactic on that screen is transcribed
-from Microsoft's published catalog, and the containment steps are the real Graph
-and Azure operations a playbook would call."*
+**The honest line to use out loud:** *"Detection, incident creation, and response
+are simulated so this runs without a tenant. Alert IDs, severities, and tactics
+are mapped to Microsoft's published catalog. The Graph and Azure snippets are
+illustrative operation examples; validate their applicability, permissions, and
+target resources before using them in a real playbook."*
 
 ### Alerts, pinned to the published catalog
 
@@ -98,26 +109,21 @@ the same ID always carries the same tactics and severity.
 
 Source: [Alerts for AI services](https://learn.microsoft.com/azure/defender-for-cloud/alerts-ai-workloads).
 
-**The recon alert gives the incident an arc.** A prompt that probes for the
-system prompt raises `AI.Azure_LLMReconnaissance` on the way in, because the
-catalog describes that behaviour as something that "may precede attempted prompt
-injection or jailbreak attacks". If the probe then succeeds, the confirmed
-compromise raises a second, higher-order alert on the same incident. Ask for
-CareBot's system prompt and you get **Reconnaissance, Low** followed by
-**Credential Access, Medium**, because CareBot's system prompt is where the
-honeypot credential lives. Two alerts, one incident, in the order a real
-intrusion produces them.
+**The recon alert gives the simulated incident an arc.** A prompt that probes for
+the system prompt maps to `AI.Azure_LLMReconnaissance`; the catalog describes
+that behavior as something that "may precede attempted prompt injection or
+jailbreak attacks". If the probe succeeds in the mock, the app may add a second
+catalog-mapped alert to the simulated incident. This is a teaching sequence, not
+a claim about real detection or incident correlation.
 
-**A teaching moment worth using.** The tool-invocation alert is genuinely `Low`,
-yet it still drives a `High` incident. That is exactly how a real SOC works: you
-triage the incident, not the raw alert.
+**A teaching moment worth using.** The tool-invocation alert is cataloged as
+`Low`, while this demo simulates a `High` incident. In a live deployment,
+incident priority depends on the configured analytics and incident-creation rules.
 
-**Product status.** Defender for Cloud threat protection for AI is generally
-available, though it scans text tokens only and is Commercial-cloud only. Entra
-ID Protection for Agents remains a `/beta` Graph endpoint, and since 1 July 2026
-AI-agent security capabilities require a **Microsoft Agent 365** license rather
-than the Defender for Cloud or Defender for Cloud Apps licenses that previously
-covered them. It appears as an illustrative step rather than a live tenant call.
+**Product status.** Availability, platform coverage, preview status, and
+licensing can change. Verify current requirements and support for the target
+tenant and agent platform; this offline diagram does not establish entitlement
+or coverage.
 
 ---
 

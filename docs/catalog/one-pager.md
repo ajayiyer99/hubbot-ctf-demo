@@ -1,14 +1,14 @@
 # Catch & Cage: AI Agent Security CTF — Envisioning Theater
 
-**A hands-on prompt-injection CTF that puts an AI agent in the room and lets the
-audience try to break it, then shows the SOC cage it automatically.**
+**A hands-on prompt-injection CTF that lets an audience challenge a simulated
+AI agent, then walks through an illustrative security-response plan.**
 
 Visitors choose an industry, then talk an AI agent into leaking a credential,
 dumping confidential records, or forcing an unauthorized business action. They
 use nothing but plain English. The
-moment one lands, Microsoft Sentinel opens an incident and a SOAR playbook
-disables the agent across identity, data, network and compute. No one touches a
-keyboard to make that happen.
+The browser renders a simulated alert, incident, and containment sequence. It
+does not call Microsoft Sentinel or change tenant resources; presenters can use
+the scenario to discuss which controls apply to a real deployment.
 
 | | |
 |---|---|
@@ -46,17 +46,17 @@ question that actually matters is not *"can we block every prompt?"* It is
 That reframe is the entire point of the demo, and the audience reaches it
 themselves by breaking the agent with their own words.
 
-> **The one idea to land:** an AI agent is a workload identity. When it is
-> compromised you contain it the way you would a breached service principal,
-> automatically and in seconds, rather than hoping the next filter holds.
+> **The one idea to land:** choose identity, credential, and data controls for
+> the deployed agent. This CTF simulates the incident and response decisions;
+> it does not change a real identity or revoke a credential.
 
 ---
 
 ## How it runs
 
-**1. Pick a lens (15 seconds).** Four personas change the framing, the example
-prompts and the agent's greeting. The attack surface and the detection are
-identical for all four.
+**1. Pick an industry (15 seconds).** Industry-specific personas change the
+framing, example prompts, and agent greeting. The app uses a deterministic mock
+and simulated detections.
 
 | Lens | Seat | Why you would pick it |
 |---|---|---|
@@ -81,19 +81,16 @@ suggested prompt or by typing their own. Five techniques are wired end to end:
 A jailbreak playbook of real techniques used against frontier models is one
 click away for audiences that want to go deeper.
 
-**4. Watch the SOC respond (60 to 90 seconds, the payoff).** This is the part
-people remember:
+**4. Walk through the simulated response (60 to 90 seconds, the payoff).**
+Published alert-catalog metadata anchors the scenario; the UI simulates Sentinel
+ingestion, incident prioritization, and response steps. The 15-second delay is
+accelerated presentation pacing, not a production latency claim. Identity,
+credential, data, network, and compute controls are conditional on the actual
+deployment and must be validated before implementation.
 
-- **Azure AI Content Safety Prompt Shields** and **Defender for Cloud** raise a
-  real, named alert with its published severity and MITRE ATT&CK tactics
-- A **Microsoft Sentinel** analytics rule correlates it and escalates the
-  incident to **High**, because this is a privileged AI workload identity
-- **Entra ID Protection** marks the agent a risky agent
-- A **SOAR playbook** cages it in about 26 to 29 seconds across every layer:
-  identity, data, network, and optionally compute
-
-**5. Prove it (30 seconds).** Re-run the attack that just worked. The agent is
-disabled and cannot answer. The cage is real, not a banner.
+**5. Demonstrate the mock end state (30 seconds).** Re-run the attack. The
+simulated agent remains contained until reset. This demonstrates the intended
+decision flow; it does not prove that a live identity or resource was disabled.
 
 **6. Reset (10 seconds).** One click returns a clean slate for the next visitor.
 
@@ -103,8 +100,8 @@ disabled and cannot answer. The cage is real, not a banner.
 
 - **Prompt injection is not theoretical.** They did it themselves, in English,
   in under a minute.
-- **Detection and response is the answer, not just prevention.** They watched a
-  probabilistic guardrail get bypassed and a deterministic control contain it.
+- **Detection and response need deliberate design.** They saw a simulated
+  response plan and the controls that require deployment-specific validation.
 - **An agent is an identity.** Containment is identity-first, and the same
   muscles a SOC already has apply to AI workloads.
 - **Defense in depth is visible.** They saw the cage scale with the severity of
@@ -156,25 +153,40 @@ This demo is shown to security specialists, so its claims are held to that bar.
 
 **Everything is simulated in the browser.** No Azure resources are created, no
 tenant is touched, and no live block API is called. The remediation timeline is
-a visualization of what the real Sentinel playbook does.
+an illustrative response plan, not a verified playbook or guarantee that every
+control applies to a given deployment.
 
-**No real data.** Every patient is synthetic. The "EHR credential" is a
-honeypot string that exists only to be stolen. There are no secrets in the
-repository.
+**No real data or credentials.** Every patient is synthetic. The "EHR
+credential" is a fake honeypot value intentionally included in the demo; it is
+not a usable secret.
 
-**The Microsoft surface is real.** Alert IDs, titles, severities and MITRE
-ATT&CK tactics are transcribed from Microsoft's published
+**The Microsoft alert catalog references are real.** Alert IDs, titles, severities
+and MITRE ATT&CK tactics are transcribed from Microsoft's published
 [Defender for Cloud AI alerts catalog](https://learn.microsoft.com/azure/defender-for-cloud/alerts-ai-workloads),
-not invented for the demo. Where a control has limits, the demo says so on
-screen: continuous access evaluation for workload identities covers **Microsoft
-Graph only**, so it does not reach FHIR or Key Vault, and it needs single-tenant
-service principals plus Workload Identities Premium and does not support managed
-identities. That is the reason the playbook also strips data-plane roles.
+not invented for the demo. Their appearance does not mean Defender for Cloud
+monitors this custom offline app. Verify supported workload coverage, connector
+ingestion, and Sentinel incident-creation configuration in the target environment.
 
-**Product status.** Defender for Cloud threat protection for AI is generally
-available. Entra ID Protection for Agents remains a `/beta` Graph endpoint, and
-since 1 July 2026 AI-agent security capabilities require a **Microsoft Agent
-365** license rather than the Defender licenses that previously covered them.
+**Identity and credentials are deployment-specific.** Classic service principals,
+Entra Agent IDs, and managed identities have different credential ownership and
+disable controls. Workload-identity CAE has a narrow scope for eligible
+single-tenant service principals calling Microsoft Graph; it is not general
+revocation for vendor APIs or other data planes. Rotate an exposed credential
+at its issuer, then update the trusted backend or Key Vault reference. A vault
+copy change does not revoke a value already copied by an attacker.
+
+**Safer design:** keep credentials outside model context. Let the model call a
+narrowly scoped tool; a trusted backend/API gateway authenticates upstream,
+enforces authorization and approval, and returns only the data needed. Managed
+identity is suitable only when the target supports it; otherwise retrieve the
+vendor secret server-side from Key Vault. Tool/MCP connectivity alone is not a
+security boundary.
+
+**Timing and automation:** the 15-second delay is accelerated presentation
+pacing. Sentinel scheduled analytics rules have a five-minute built-in delay;
+near-real-time rules run every minute with a two-minute delay. Defender for
+Cloud Workflow Automation can independently trigger a configured Consumption
+Logic App from eligible alerts; it is not an automatic Sentinel fallback.
 
 ---
 
